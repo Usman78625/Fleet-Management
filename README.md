@@ -124,19 +124,37 @@ hashing compliance. (Any SQL Server GUI — Azure Data Studio, DataGrip, SSMS �
 
 ---
 
+## 🔧 Configuration & security notes
+
+- **JWT signing key** — for local development a placeholder key ships in `appsettings.json`.
+  The app **refuses to start outside Development** if that placeholder is still in use, so in
+  any real environment supply your own secret via an environment variable (config binding maps
+  `Jwt:Key` → `JWT__KEY`):
+
+  ```bash
+  export JWT__KEY="a-strong-random-secret-of-at-least-32-characters"
+  # or, for local dev without committing it:  dotnet user-secrets set "Jwt:Key" "<secret>"
+  ```
+
+  Keys shorter than 32 characters are rejected at startup.
+- **Brute-force protection** — `/auth/login` and `/auth/register` are rate-limited to 10 requests
+  per minute per IP; excess requests get `429 Too Many Requests`.
+- **CORS / ports** — allowed origins live under `Cors:AllowedOrigins` in `appsettings.json`.
+
 ## 🎯 Feature checklist
 
 ### Part 1 — Authentication & Identity (30%)
 - ✅ Clean **Registration** and **Login** screens
-- ✅ Passwords hashed with **BCrypt** (`BCrypt.Net-Next`)
-- ✅ **JWT** issued on login/registration, stored client-side
+- ✅ Passwords hashed with **BCrypt** (`BCrypt.Net-Next`, work factor 11)
+- ✅ **JWT** issued on login/registration, stored client-side; client also checks token **expiry**
 - ✅ **Route guarding** — unauthenticated users are redirected to `/login` (server *and* client side)
 - ✅ Raw hash viewable in the DB (see above)
+- ✅ **Rate limiting** on `/auth/login` & `/auth/register` (10/min per IP → `429`) to blunt brute-force
 - ✅ **Bonus** — logged-in user's name & email rendered in the nav header
 
 ### Part 2 — Vehicle CRUD (30%)
 - ✅ All **10 required properties** (Make, Model, Year, Vehicle Type, Color, VIN, Mileage, Fuel Type, Status, Price)
-- ✅ **Create** with client-side **and** server-side validation (unique VIN, positive numbers, valid year)
+- ✅ **Create** with client-side **and** server-side validation (17-char VIN format + uniqueness, positive numbers, valid year)
 - ✅ **Read** in a clean, sortable data table
 - ✅ **Update** via a modal editing form
 - ✅ **Delete** behind an explicit confirmation dialog

@@ -3,6 +3,7 @@ using FleetManagement.Api.DTOs;
 using FleetManagement.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace FleetManagement.Api.Controllers;
 
@@ -10,6 +11,7 @@ namespace FleetManagement.Api.Controllers;
 [Route("api/[controller]")]
 public class AuthController(IAuthService authService) : ControllerBase
 {
+    [EnableRateLimiting("auth")]
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
@@ -20,6 +22,7 @@ public class AuthController(IAuthService authService) : ControllerBase
         return CreatedAtAction(nameof(Me), result.Response);
     }
 
+    [EnableRateLimiting("auth")]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)
     {

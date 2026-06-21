@@ -21,7 +21,11 @@ public abstract class VehicleWriteRequest
     [Required, MaxLength(40)]
     public string Color { get; set; } = string.Empty;
 
-    [Required, MaxLength(17), MinLength(5)]
+    // A real VIN is exactly 17 alphanumeric characters, excluding I, O and Q
+    // (to avoid confusion with 1 and 0). Uniqueness is enforced in the service layer.
+    [Required]
+    [RegularExpression("^[A-HJ-NPR-Za-hj-npr-z0-9]{17}$",
+        ErrorMessage = "VIN must be exactly 17 characters using letters and numbers (excluding I, O and Q).")]
     public string Vin { get; set; } = string.Empty;
 
     [Range(0, int.MaxValue, ErrorMessage = "Mileage cannot be negative.")]

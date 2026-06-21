@@ -46,6 +46,7 @@ export class VehicleList implements OnInit {
     items: [], page: 1, pageSize: 6, totalItems: 0, totalPages: 0
   });
   protected readonly loading = signal(false);
+  protected readonly loadError = signal<string | null>(null);
 
   // Query state
   private readonly sortBy = signal('createdAt');
@@ -87,12 +88,20 @@ export class VehicleList implements OnInit {
 
   protected load(): void {
     this.loading.set(true);
+    this.loadError.set(null);
     this.vehicleService.getVehicles(this.buildQuery()).subscribe({
       next: (res) => {
         this.result.set(res);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: (err) => {
+        this.loading.set(false);
+        // 401s are handled globally by the interceptor (redirect to login);
+        // surface everything else so the user isn't left staring at a blank table.
+        if (err?.status !== 401) {
+          this.loadError.set('Could not load vehicles. Check your connection and try again.');
+        }
+      }
     });
   }
 

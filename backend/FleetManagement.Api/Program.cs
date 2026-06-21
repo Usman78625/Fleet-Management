@@ -1,8 +1,10 @@
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using FleetManagement.Api.Data;
 using FleetManagement.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -14,6 +16,15 @@ const string CorsPolicy = "AngularClient";
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection("Jwt"));
 var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
                   ?? throw new InvalidOperationException("Missing 'Jwt' configuration section.");
+
+// The signing key should be supplied out-of-band (env var JWT__KEY or user-secrets),
+// not committed. Reject weak keys, and refuse the bundled dev placeholder outside Development.
+if (jwtSettings.Key.Length < 32)
+    throw new InvalidOperationException(
+        "Jwt:Key must be at least 32 characters. Provide it via the JWT__KEY environment variable or user-secrets.");
+if (!builder.Environment.IsDevelopment() && jwtSettings.Key.Contains("change-me"))
+    throw new InvalidOperationException(
+        "The bundled development Jwt:Key must not be used outside Development. Set JWT__KEY to a strong secret.");
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
                        ?? throw new InvalidOperationException("Missing 'DefaultConnection' connection string.");
@@ -74,6 +85,21 @@ builder.Services.AddSwaggerGen(options =>
     options.AddSecurityRequirement(new Microsoft.OpenApi.Models.OpenApiSecurityRequirement { [scheme] = [] });
 });
 
+// ---- Rate limiting (throttle auth endpoints against brute force) ------------
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("auth", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+});
+
 // ---- CORS for the Angular dev server ----------------------------------------
 builder.Services.AddCors(options =>
 {
@@ -99,6 +125,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(CorsPolicy);
+app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

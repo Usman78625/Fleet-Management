@@ -33,7 +33,7 @@ export class VehicleForm implements OnInit {
     year: [new Date().getFullYear(), [Validators.required, Validators.min(1900), Validators.max(2100)]],
     vehicleType: ['Sedan', [Validators.required]],
     color: ['', [Validators.required, Validators.maxLength(40)]],
-    vin: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(17)]],
+    vin: ['', [Validators.required, Validators.pattern(/^[A-HJ-NPR-Z0-9]{17}$/i)]],
     mileage: [0, [Validators.required, Validators.min(0)]],
     fuelType: ['Petrol', [Validators.required]],
     status: ['Available', [Validators.required]],
@@ -41,6 +41,12 @@ export class VehicleForm implements OnInit {
   });
 
   get isEdit(): boolean { return this.vehicle !== null; }
+
+  /** Keep the VIN field upper-cased as the user types (VINs are canonical uppercase). */
+  protected uppercaseVin(event: Event): void {
+    const value = (event.target as HTMLInputElement).value.toUpperCase();
+    this.form.controls.vin.setValue(value);
+  }
 
   ngOnInit(): void {
     if (this.vehicle) {

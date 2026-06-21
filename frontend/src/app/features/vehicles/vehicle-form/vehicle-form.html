@@ -57,9 +57,10 @@
         <div class="field">
           <label>VIN</label>
           <input class="input vin-input" formControlName="vin" placeholder="1HGCM82633A004352"
+                 maxlength="17" (input)="uppercaseVin($event)"
                  [class.invalid]="form.controls.vin.touched && form.controls.vin.invalid" />
           @if (form.controls.vin.touched && form.controls.vin.invalid) {
-            <span class="field-error">VIN must be 5–17 characters.</span>
+            <span class="field-error">VIN must be exactly 17 characters (excluding I, O and Q).</span>
           }
         </div>
 

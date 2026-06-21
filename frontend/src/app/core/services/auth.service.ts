@@ -14,10 +14,34 @@ export class AuthService {
 
   private readonly _user = signal<User | null>(this.readStoredUser());
   readonly user = this._user.asReadonly();
-  readonly isAuthenticated = computed(() => this._user() !== null && !!this.token);
+  readonly isAuthenticated = computed(() => this._user() !== null && this.hasValidToken());
+
+  constructor() {
+    // Drop a stale session on load so an expired token never routes the user in.
+    if (this._user() && !this.hasValidToken()) {
+      this.logout();
+    }
+  }
 
   get token(): string | null {
     return localStorage.getItem(TOKEN_KEY);
+  }
+
+  /** True only when a token exists and its `exp` claim is still in the future. */
+  hasValidToken(): boolean {
+    const token = this.token;
+    if (!token) return false;
+    const expiresAt = this.tokenExpiry(token);
+    return expiresAt !== null && expiresAt > Date.now();
+  }
+
+  private tokenExpiry(token: string): number | null {
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1]));
+      return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+    } catch {
+      return null;
+    }
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {

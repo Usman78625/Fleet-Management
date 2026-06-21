@@ -24,6 +24,13 @@
   </div>
 </div>
 
+@if (loadError()) {
+  <div class="load-error">
+    <span>⚠️ {{ loadError() }}</span>
+    <button class="btn btn-ghost btn-sm" (click)="load()">Retry</button>
+  </div>
+}
+
 <div class="table-card card">
   <div class="table-scroll">
     <table class="table">
