@@ -1,0 +1,132 @@
+<section class="page-head">
+  <div>
+    <h1>Vehicle Fleet</h1>
+    <p>Manage, search and track every vehicle in your fleet.</p>
+  </div>
+  <button class="btn btn-primary" (click)="openCreate()">
+    <span>+</span> Add vehicle
+  </button>
+</section>
+
+<div class="toolbar card">
+  <div class="search">
+    <span class="search-icon">🔍</span>
+    <input class="search-input" [formControl]="searchControl"
+           placeholder="Search by make, model, color or VIN…" />
+  </div>
+  <div class="page-size">
+    <span>Per page</span>
+    @for (size of pageSizes; track size) {
+      <button class="size-btn" [class.active]="pageSize() === size" (click)="changePageSize(size)">
+        {{ size }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="table-card card">
+  <div class="table-scroll">
+    <table class="table">
+      <thead>
+        <tr>
+          @for (col of columns; track col.key) {
+            <th [class.sortable]="col.sortable" [class.align-right]="col.align === 'right'"
+                (click)="sort(col)">
+              <span class="th-inner">
+                {{ col.label }}
+                @if (col.sortable && currentSort() === col.key) {
+                  <span class="sort-arrow">{{ sortDir() === 'asc' ? '▲' : '▼' }}</span>
+                }
+              </span>
+            </th>
+          }
+          <th class="align-right actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading()) {
+          <tr><td [attr.colspan]="columns.length + 1" class="state-cell">
+            <span class="spinner dark"></span> Loading vehicles…
+          </td></tr>
+        } @else if (result().items.length === 0) {
+          <tr><td [attr.colspan]="columns.length + 1" class="state-cell">
+            <div class="empty">
+              <div class="empty-mark">🗂️</div>
+              @if (searchControl.value) {
+                <p><strong>No vehicles match “{{ searchControl.value }}”.</strong></p>
+                <p>Try a different make, model, color or VIN.</p>
+              } @else {
+                <p><strong>No vehicles yet.</strong></p>
+                <p>Add your first vehicle to get started.</p>
+              }
+            </div>
+          </td></tr>
+        } @else {
+          @for (v of result().items; track v.id) {
+            <tr>
+              <td class="strong">{{ v.make }}</td>
+              <td>{{ v.model }}</td>
+              <td>{{ v.year }}</td>
+              <td>{{ v.vehicleType }}</td>
+              <td>{{ v.color }}</td>
+              <td class="mono">{{ v.vin }}</td>
+              <td class="align-right">{{ v.mileage | number }} km</td>
+              <td>{{ v.fuelType }}</td>
+              <td>
+                <span class="pill pill-{{ v.status.toLowerCase() }}">{{ v.status }}</span>
+              </td>
+              <td class="align-right strong">{{ v.price | currency:'USD' }}</td>
+              <td class="align-right">
+                <div class="row-actions">
+                  <button class="btn btn-ghost btn-sm" (click)="openEdit(v)">Edit</button>
+                  <button class="btn btn-ghost btn-sm danger" (click)="askDelete(v)">Delete</button>
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-foot">
+    <span class="range">
+      Showing <strong>{{ rangeStart() }}–{{ rangeEnd() }}</strong> of
+      <strong>{{ result().totalItems }}</strong>
+    </span>
+
+    @if (result().totalPages > 1) {
+      <div class="pager">
+        <button class="page-btn" [disabled]="page() === 1" (click)="goToPage(page() - 1)">‹</button>
+        @for (n of pageNumbers; track n) {
+          <button class="page-btn" [class.active]="n === page()" (click)="goToPage(n)">{{ n }}</button>
+        }
+        <button class="page-btn" [disabled]="page() === result().totalPages" (click)="goToPage(page() + 1)">›</button>
+      </div>
+    }
+  </div>
+</div>
+
+@if (showForm()) {
+  <app-vehicle-form [vehicle]="editing()" (saved)="onSaved()" (cancelled)="closeForm()" />
+}
+
+@if (pendingDelete(); as target) {
+  <div class="modal-backdrop" (click)="cancelDelete()">
+    <div class="confirm card" (click)="$event.stopPropagation()">
+      <div class="confirm-mark">⚠️</div>
+      <h3>Delete vehicle?</h3>
+      <p>
+        This will permanently remove
+        <strong>{{ target.make }} {{ target.model }}</strong>
+        (VIN {{ target.vin }}). This action cannot be undone.
+      </p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" (click)="cancelDelete()">Cancel</button>
+        <button class="btn btn-danger" [disabled]="deleting()" (click)="confirmDelete()">
+          @if (deleting()) { <span class="spinner"></span> Deleting… } @else { Delete }
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,47 @@
+<div class="auth-shell">
+  <div class="auth-card card">
+    <div class="auth-head">
+      <span class="auth-mark">🚗</span>
+      <h1>Welcome back</h1>
+      <p>Sign in to manage your vehicle fleet.</p>
+    </div>
+
+    @if (error()) {
+      <div class="auth-alert">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="auth-form">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" class="input" formControlName="email"
+               [class.invalid]="form.controls.email.touched && form.controls.email.invalid"
+               placeholder="you@company.com" autocomplete="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <span class="field-error">Enter a valid email address.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" class="input" formControlName="password"
+               [class.invalid]="form.controls.password.touched && form.controls.password.invalid"
+               placeholder="••••••••" autocomplete="current-password" />
+        @if (form.controls.password.touched && form.controls.password.invalid) {
+          <span class="field-error">Password is required.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary auth-submit" [disabled]="submitting()">
+        @if (submitting()) { <span class="spinner"></span> Signing in… } @else { Sign in }
+      </button>
+    </form>
+
+    <p class="auth-foot">
+      Don't have an account? <a routerLink="/register">Create one</a>
+    </p>
+
+    <div class="auth-hint">
+      Demo login — <strong>admin&#64;fleet.com</strong> / <strong>Password123!</strong>
+    </div>
+  </div>
+</div>

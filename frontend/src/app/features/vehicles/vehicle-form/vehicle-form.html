@@ -1,0 +1,108 @@
+<div class="modal-backdrop" (click)="cancelled.emit()">
+  <div class="modal card" (click)="$event.stopPropagation()">
+    <div class="modal-head">
+      <h2>{{ isEdit ? 'Edit vehicle' : 'Add vehicle' }}</h2>
+      <button class="icon-btn" type="button" (click)="cancelled.emit()" aria-label="Close">✕</button>
+    </div>
+
+    @if (error()) {
+      <div class="modal-alert">{{ error() }}</div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="modal-body">
+      <div class="grid">
+        <div class="field">
+          <label>Make</label>
+          <input class="input" formControlName="make" placeholder="Toyota"
+                 [class.invalid]="form.controls.make.touched && form.controls.make.invalid" />
+          @if (form.controls.make.touched && form.controls.make.invalid) {
+            <span class="field-error">Make is required.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>Model</label>
+          <input class="input" formControlName="model" placeholder="Camry"
+                 [class.invalid]="form.controls.model.touched && form.controls.model.invalid" />
+          @if (form.controls.model.touched && form.controls.model.invalid) {
+            <span class="field-error">Model is required.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>Year</label>
+          <input class="input" type="number" formControlName="year" placeholder="2024"
+                 [class.invalid]="form.controls.year.touched && form.controls.year.invalid" />
+          @if (form.controls.year.touched && form.controls.year.invalid) {
+            <span class="field-error">Enter a valid year (1900–2100).</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>Vehicle type</label>
+          <select class="select" formControlName="vehicleType">
+            @for (t of vehicleTypes; track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Color</label>
+          <input class="input" formControlName="color" placeholder="Silver"
+                 [class.invalid]="form.controls.color.touched && form.controls.color.invalid" />
+          @if (form.controls.color.touched && form.controls.color.invalid) {
+            <span class="field-error">Color is required.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>VIN</label>
+          <input class="input vin-input" formControlName="vin" placeholder="1HGCM82633A004352"
+                 [class.invalid]="form.controls.vin.touched && form.controls.vin.invalid" />
+          @if (form.controls.vin.touched && form.controls.vin.invalid) {
+            <span class="field-error">VIN must be 5–17 characters.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>Mileage (km)</label>
+          <input class="input" type="number" formControlName="mileage" placeholder="15000"
+                 [class.invalid]="form.controls.mileage.touched && form.controls.mileage.invalid" />
+          @if (form.controls.mileage.touched && form.controls.mileage.invalid) {
+            <span class="field-error">Mileage must be 0 or greater.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label>Fuel type</label>
+          <select class="select" formControlName="fuelType">
+            @for (f of fuelTypes; track f) { <option [value]="f">{{ f }}</option> }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select class="select" formControlName="status">
+            @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Price (USD)</label>
+          <input class="input" type="number" step="0.01" formControlName="price" placeholder="24500.00"
+                 [class.invalid]="form.controls.price.touched && form.controls.price.invalid" />
+          @if (form.controls.price.touched && form.controls.price.invalid) {
+            <span class="field-error">Price must be 0 or greater.</span>
+          }
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" (click)="cancelled.emit()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          @if (submitting()) { <span class="spinner"></span> Saving… }
+          @else { {{ isEdit ? 'Save changes' : 'Add vehicle' }} }
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+@if (isAuthenticated()) {
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="brand">
+        <span class="brand-mark">🚗</span>
+        <span class="brand-name">FleetHub</span>
+      </div>
+
+      <div class="user-box">
+        <div class="user-meta">
+          <span class="user-name">{{ user()?.name }}</span>
+          <span class="user-email">{{ user()?.email }}</span>
+        </div>
+        <div class="avatar">{{ initials }}</div>
+        <button class="btn btn-ghost btn-sm" (click)="logout()">Logout</button>
+      </div>
+    </div>
+  </header>
+}
+
+<main [class.app-main]="isAuthenticated()">
+  <router-outlet />
+</main>
